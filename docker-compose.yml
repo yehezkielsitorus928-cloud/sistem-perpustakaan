@@ -35,8 +35,9 @@ services:
     environment:
       PMA_HOST: db
       PMA_ARBITRARY: 0
+      APACHE_PORT: 8085
     ports:
-      - "80:8080"
+      - "8085:8085"
     depends_on:
       db:
         condition: service_healthy
