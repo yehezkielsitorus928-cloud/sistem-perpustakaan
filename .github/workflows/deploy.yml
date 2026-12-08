@@ -14,7 +14,7 @@ jobs:
       - name: Determine Target Environment
         id: env-setup
         run: |
-          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
             echo "TARGET_DIR=app-production" >> $GITHUB_ENV
             echo "COMPOSE_FILE=docker-compose.yml" >> $GITHUB_ENV
           else
@@ -29,7 +29,10 @@ jobs:
           username: ${{ secrets.GCP_USERNAME }}
           key: ${{ secrets.GCP_SSH_KEY }}
           script: |
-            cd ~/${{ env.TARGET_DIR }}
-            git pull origin ${{ github.ref_name }} || true
+            set -e
+            cd /home/${{ secrets.GCP_USERNAME }}/${{ env.TARGET_DIR }}
+            git fetch origin ${{ github.ref_name }}
+            git checkout ${{ github.ref_name }}
+            git pull origin ${{ github.ref_name }}
             docker compose -f ${{ env.COMPOSE_FILE }} down
             docker compose -f ${{ env.COMPOSE_FILE }} up -d --build
